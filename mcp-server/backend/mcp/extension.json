@@ -1,0 +1,7 @@
+{
+    "name": "MCP Server",
+    "version": "1.0.0",
+    "author": "OCS Inventory Team",
+    "description": "Read-only MCP endpoint letting an AI assistant query the inventory with the user's own OCS account.",
+    "django_app": "mcp"
+}

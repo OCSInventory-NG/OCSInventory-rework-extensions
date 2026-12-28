@@ -1,0 +1,7 @@
+{
+    "public_url": "",
+    "default_limit": 50,
+    "max_limit": 200,
+    "max_sections": 200,
+    "max_response_chars": 100000
+}
