@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OCS Inventory</title>
+<style>
+/* Colors of the web console: src/assets/styles/_variables.scss */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; background: #f9fbfd; color: #495057; font: 15px/1.55 Inter, Montserrat, system-ui, sans-serif; }
+main { display: flex; align-items: center; gap: 4rem; width: 100%; max-width: 46rem; }
+img { flex: none; width: 257px; height: 257px; }
+section { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+p { margin: 0 0 1rem; }
+h1 { margin: 0 0 .5rem; color: #20222e; font-size: 1.4rem; line-height: 1.25; }
+strong { color: #20222e; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; }
+dd { margin: 0; color: #20222e; font-weight: 500; }
+small { color: #495057; font-weight: 400; }
+.error { padding: .75rem 1rem; border: 1px solid #b91c1c; border-radius: .5rem; background: #fff2ef; color: #991b1b; }
+input { display: block; width: 100%; margin-bottom: .75rem; padding: .5rem .75rem; border: 1px solid #a3aeb7; border-radius: .5rem; background: #fff; color: #20222e; font: inherit; }
+::placeholder { color: #66737c; opacity: 1; }
+button { margin: .25rem .5rem .25rem 0; padding: .5rem 1rem; border: 1px solid #20222e; border-radius: .5rem; background: #fff; color: #20222e; font: inherit; font-weight: 500; cursor: pointer; }
+button.primary { background: #20222e; color: #fff; }
+button:hover { border-color: #972081; background: #972081; color: #fff; }
+:focus-visible { outline: 3px solid #972081; outline-offset: 2px; }
+@media (max-width: 700px) { main { flex-direction: column; gap: 1.5rem; max-width: 26rem; } section { width: 100%; } img { width: 150px; height: 150px; } }
+</style>
+</head>
+<body>
+<main>
+<img src="data:image/png;base64,{{ logo }}" alt="">
+<section>
+{% if step == "error" %}
+<h1>Invalid authorization request</h1>
+<p class="error" role="alert">{{ error }}</p>
+
+{% elif step == "login" %}
+<h1>Sign in to OCS Inventory</h1>
+<p>to connect <strong>{{ client_name }}</strong></p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post">
+{% csrf_token %}
+<input name="username" placeholder="Username" aria-label="Username" autocomplete="username" required autofocus>
+<input name="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+<button class="primary" name="action" value="login">Login</button>
+</form>
+{% if sso %}
+<form method="post">
+{% csrf_token %}
+<button name="action" value="sso">Sign in with SSO</button>
+</form>
+{% endif %}
+
+{% elif step == "denied" %}
+<h1>Access refused</h1>
+<p><strong>{{ request.user.get_username }}</strong> needs the <code>view_mcp</code> and <code>add_mcp</code> permissions.</p>
+<form method="post">
+{% csrf_token %}
+<button name="action" value="switch">Switch account</button>
+</form>
+
+{% else %}
+<h1>Allow this AI client?</h1>
+<dl>
+<dt>Client</dt><dd>{{ client_name }} <small>(unverified)</small></dd>
+<dt>Sends access to</dt><dd>{{ redirect_host }}{% if is_local %} <small>(this computer)</small>{% endif %}</dd>
+<dt>Account</dt><dd>{{ request.user.get_username }}</dd>
+</dl>
+<p>Its token has the full rights of your account.</p>
+<form method="post">
+{% csrf_token %}
+<button class="primary" name="action" value="approve">Allow</button>
+<button name="action" value="deny">Refuse</button>
+<button name="action" value="switch">Switch account</button>
+</form>
+{% endif %}
+</section>
+</main>
+</body>
+</html>
